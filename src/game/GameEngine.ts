@@ -1,3 +1,4 @@
+import { validPosition, persist } from './storage'
 import * as THREE from 'three'
 import {
   biomeAt,
@@ -322,13 +323,7 @@ export class GameEngine {
   private restoreGame() {
     try {
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY) ?? '') as SavedGame
-      if (
-        Number.isFinite(saved.x) &&
-        Number.isFinite(saved.y) &&
-        Number.isFinite(saved.z) &&
-        Math.abs(saved.x) <= WORLD_SIZE / 2 &&
-        Math.abs(saved.z) <= WORLD_SIZE / 2
-      ) {
+      if (saved && validPosition(saved, WORLD_SIZE)) {
         this.character.position.set(saved.x, saved.y, saved.z)
         this.yaw = Number.isFinite(saved.yaw) ? saved.yaw : this.yaw
         this.missionComplete = Boolean(saved.missionComplete)
@@ -350,7 +345,7 @@ export class GameEngine {
       missionComplete: this.missionComplete,
       loop: this.core.serialize(),
     }
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save))
+    return persist(SAVE_KEY, save)
   }
 
   toggleVehicle = () => {
