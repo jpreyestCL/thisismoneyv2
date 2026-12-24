@@ -48,7 +48,9 @@ export default function GameApp() {
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    window.location.replace('/original/index.html')
+    if (new URLSearchParams(window.location.search).get('preview') !== 'v2') {
+      window.location.replace('/original/index.html')
+    }
   }, [])
 
   useEffect(() => {
@@ -76,12 +78,15 @@ export default function GameApp() {
   }, [paused])
 
   const startGame = () => {
-    window.location.assign('/original/index.html')
+    setPhase('playing')
   }
 
   const saveAndExit = () => {
-    engineRef.current?.saveGame()
-    localStorage.setItem(SESSION_KEY, 'false')
+    if (engineRef.current && !engineRef.current.saveGame()) {
+      setMessage('No se pudo guardar. Revisa el espacio disponible antes de salir.')
+      return
+    }
+    try { localStorage.setItem(SESSION_KEY, 'false') } catch { /* optional session flag */ }
     setPaused(false)
     setPhase('menu')
   }
